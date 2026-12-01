@@ -1,5 +1,5 @@
 // Offline cache. build.py rewrites V whenever a file changes, so phones pick up updates.
-const V = 'fm-98d45bf4';
+const V = 'fm-ed2f7517';
 const SHELL = ['./', 'index.html', 'plan.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const FONTC = 'fm-fonts';
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
