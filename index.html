@@ -1,0 +1,633 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Future Me">
+<meta name="theme-color" content="#0f101a">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Future Me 2030</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column. The hero is a two-city skyline with one window per day of the four years.
+   Color carries meaning only: LA = golden-hour amber, Tokyo = night indigo, green = kept, amber outline = partial.
+   No red for misses: a miss is information, not a failure state. */
+:root{
+  --bg:#f5f2ec; --panel:#ffffff; --panel-2:#ece7df; --line:#ddd6cb; --fg:#1a1724; --dim:#5b5666;
+  --la:#c2521f; --la-soft:#f6dcc8; --tk:#4646c2; --tk-soft:#dcdcf7; --ok:#1f7646; --ok-bg:#d9efe1; --warn:#935600; --warn-bg:#fbe9cb;
+  --sky-1:#f7c99a; --sky-2:#e9a2a6; --sky-3:#5a5ab0; --bldg:#2b2838; --win-off:#3b3850; --win-on:#ffd27a; --win-rest:#a9a9ff; --win-part:#8a6a3a;
+  --f-d:"Unbounded","Segoe UI",system-ui,sans-serif; --f-b:"Manrope","Segoe UI",system-ui,sans-serif; --f-m:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e0f18; --panel:#171925; --panel-2:#212439; --line:#2d3148; --fg:#eeedf6; --dim:#a8a7bf;
+  --la:#ff9a6a; --la-soft:rgba(255,154,106,.14); --tk:#a3a4ff; --tk-soft:rgba(163,164,255,.14); --ok:#7cd9a0; --ok-bg:rgba(124,217,160,.14); --warn:#ffc46b; --warn-bg:rgba(255,196,107,.14);
+  --sky-1:#2a2350; --sky-2:#3d2a55; --sky-3:#0e0f18; --bldg:#1c1a2b; --win-off:#2a2840; --win-on:#ffd27a; --win-rest:#9d9eff; --win-part:#7a5d34; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e0f18; --panel:#171925; --panel-2:#212439; --line:#2d3148; --fg:#eeedf6; --dim:#a8a7bf;
+  --la:#ff9a6a; --la-soft:rgba(255,154,106,.14); --tk:#a3a4ff; --tk-soft:rgba(163,164,255,.14); --ok:#7cd9a0; --ok-bg:rgba(124,217,160,.14); --warn:#ffc46b; --warn-bg:rgba(255,196,107,.14);
+  --sky-1:#2a2350; --sky-2:#3d2a55; --sky-3:#0e0f18; --bldg:#1c1a2b; --win-off:#2a2840; --win-on:#ffd27a; --win-rest:#9d9eff; --win-part:#7a5d34; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-b);font-size:16px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 80px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-family:var(--f-d);font-weight:500;font-size:20px;letter-spacing:-.01em}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sec-sub{margin:-8px 0 0;color:var(--dim);font-size:14.5px;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--tk);outline-offset:2px}
+a{color:var(--tk)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.btn:hover{border-color:var(--dim)}
+.btn.main{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn[disabled]{opacity:.6;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 13px;font-weight:600;font-size:14px;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg)}
+.empty{color:var(--dim);font-size:15px}
+.err{color:var(--warn);font-size:13.5px;margin:0}
+.note{font-size:13.5px;color:var(--dim);margin:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--panel-2);color:var(--dim);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.la{background:var(--la-soft);color:var(--la)} .pill.tk{background:var(--tk-soft);color:var(--tk)}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:14px}
+.city{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--sky-3)}
+.city canvas{display:block;width:100%;height:auto}
+.city-cap{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+.city-cap b{color:var(--fg)}
+.count{font-family:var(--f-d);font-weight:700;font-size:clamp(40px,10vw,74px);line-height:.95;letter-spacing:-.03em}
+.count small{display:block;font-family:var(--f-b);font-weight:600;font-size:15px;letter-spacing:0;color:var(--dim);margin-top:10px;max-width:60ch}
+.phase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.phase div{padding:9px 10px;border-radius:10px;background:var(--panel-2);font-size:13px;color:var(--dim);min-width:0}
+.phase div b{display:block;font-size:14px;color:var(--fg)}
+.phase div.now{background:var(--la-soft);color:var(--fg);box-shadow:inset 0 0 0 2px var(--la)}
+.phase div.past b{color:var(--dim)}
+@media (max-width:560px){.phase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;font-size:15px}
+.banner.warn{background:var(--warn-bg)} .banner.fresh{background:var(--tk-soft)}
+.banner b{display:block}
+.scene p{margin:10px 0 0}
+.scene-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.clock{font-family:var(--f-m);font-size:13px;color:var(--dim)}
+
+/* voice */
+.voice{border-left:3px solid var(--c);border-radius:0 14px 14px 0}
+.voice blockquote{margin:8px 0 0;font-size:18px;line-height:1.5}
+.voice-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ask{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+textarea,input[type=text]{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:15.5px}
+textarea{resize:vertical;min-height:64px}
+.answer{white-space:pre-wrap;margin:0}
+
+/* today */
+.woop{display:grid;gap:10px}
+.woop label,.rev label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14.5px}
+.habit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.habit:first-child{border-top:0}
+.chk{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:2px 0 0;border:2px solid var(--dim);border-radius:8px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.chk:checked{background:var(--ok);border-color:var(--ok)}
+.chk:checked::after{content:"";width:6px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.habit b{font-size:16px}
+.habit .fut,.habit .cost,.habit .min{font-size:13.5px;color:var(--dim)}
+.habit .fut b,.habit .cost b,.habit .min b{font-size:13.5px;color:var(--fg)}
+.daybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.stat b{display:block;font-family:var(--f-d);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:13px;color:var(--dim)}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:360px}
+.grid i{aspect-ratio:1;border-radius:5px;background:var(--panel-2);display:block}
+.grid i.kept{background:var(--ok)} .grid i.rest{background:var(--tk)} .grid i.part{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn)} .grid i.now{outline:2px solid var(--fg);outline-offset:1px} .grid i.fut{opacity:.35}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* habit strength */
+.str{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.str:first-child{border-top:0}
+.str b{font-size:15px}
+.str small{display:block;font-size:13px;color:var(--dim)}
+.str svg{width:120px;height:40px;display:block}
+.bar{height:6px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+
+/* insights */
+.ins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ins li{padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.ins li:first-child{border-top:0}
+.ins li small{display:block;color:var(--dim);font-size:13px}
+
+/* lag */
+.lag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.lag div{border-radius:10px 10px 4px 4px;padding:10px;background:var(--panel-2);font-size:13px;color:var(--dim);display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.lag div b{color:var(--fg);font-size:14.5px}
+.lag div:nth-child(1){min-height:70px;background:var(--ok-bg)} .lag div:nth-child(2){min-height:100px} .lag div:nth-child(3){min-height:130px;background:var(--la-soft)} .lag div:nth-child(4){min-height:160px;background:var(--tk-soft)}
+@media (max-width:560px){.lag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* roadmap */
+.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ms{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.ms:first-child{border-top:0}
+.ms .when{font-family:var(--f-m);font-size:13px;color:var(--dim);padding-top:2px}
+.ms h3{font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ms p{margin:3px 0 0;font-size:14.5px;color:var(--dim)}
+.ms.next{background:var(--panel-2);border-radius:12px;padding:14px;border-top-color:transparent}
+.ms.next + .ms{border-top-color:transparent}
+.ms.done h3{color:var(--dim);text-decoration:line-through}
+
+/* price */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{border-top:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+td.n{font-family:var(--f-m);font-size:14px;white-space:nowrap;text-align:right}
+tfoot td{font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.tier{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.tier.moon{background:var(--tk-soft)} .tier.half{background:var(--la-soft)}
+.tier b.big{font-family:var(--f-d);font-size:22px}
+.tier ul{margin:4px 0 0;padding-left:18px;font-size:14.5px}
+
+/* principles and review */
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.pr div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14.5px;min-width:0}
+.pr b{display:block;font-size:15.5px;margin-bottom:3px}
+.pr a{font-size:13px}
+.rev{display:grid;gap:10px}
+.past{display:flex;flex-direction:column;gap:10px}
+.past div{font-size:14.5px;border-top:1px solid var(--line);padding-top:10px}
+.past b{font-family:var(--f-m);font-size:12.5px;color:var(--dim);font-weight:500}
+.saved{font-size:13.5px;color:var(--ok);font-weight:700}
+footer{font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="lbl" id="todayLbl">Today</div>
+    <div class="city">
+      <canvas id="city" width="640" height="250" aria-label="Two skylines, Los Angeles on the left and Tokyo on the right. Each window is one day between November 30, 2026 and November 30, 2030. Windows light up on the days you keep your habits."></canvas>
+      <div class="city-cap"><span>Each window is one day. Kept days light up.</span><span><b id="litCount">0</b> of <b>1,462</b> lit</span></div>
+    </div>
+    <div class="count" id="count">Four years out<small id="countSub">Loading your plan…</small></div>
+    <div class="phase" id="phase"></div>
+    <div id="banners" style="display:flex;flex-direction:column;gap:8px"></div>
+  </header>
+
+  <section class="sec" aria-labelledby="h-voice">
+    <h2 id="h-voice">From future you</h2>
+    <div class="card voice" id="voiceCard" style="--c:var(--tk)">
+      <div class="voice-top">
+        <span class="lbl" id="voiceLbl">Mentor</span>
+        <div class="seg" role="group" aria-label="How future you talks">
+          <button id="vMentor" aria-pressed="true" data-v="mentor">Mentor</button><button id="vStraight" aria-pressed="false" data-v="straight">Straight talk</button>
+        </div>
+      </div>
+      <blockquote id="voiceMsg" class="empty">Loading…</blockquote>
+      <div class="ask" id="askBox" hidden>
+        <label for="askIn" class="lbl">Ask future you</label>
+        <textarea id="askIn" placeholder="I skipped two workouts and feel behind. What do I do this week?"></textarea>
+        <p class="err" id="askErr" hidden></p>
+        <div class="row"><button class="btn main" id="askBtn">Ask</button><span class="note">Uses your plan and your last 14 days.</span></div>
+        <p class="answer" id="askOut" hidden></p>
+      </div>
+    </div>
+    <div class="card scene" id="scene">
+      <div class="scene-top">
+        <div class="seg" role="group" aria-label="Where future you is today">
+          <button id="locLa" aria-pressed="true" data-k="la">Los Angeles</button><button id="locTk" aria-pressed="false" data-k="tokyo">Tokyo</button><button id="locRoad" aria-pressed="false" data-k="road">On the road</button>
+        </div>
+        <span class="clock" id="sceneClock"></span>
+      </div>
+      <p id="sceneText" class="empty">Your scenes show once the plan loads.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-today">
+    <h2 id="h-today">Today's check-in</h2>
+    <p class="sec-sub">Four of five keeps the streak. One rest day a week counts. On a bad day, do the two-minute version: it keeps the habit alive even when it does nothing else.</p>
+    <div class="card woop">
+      <label for="obst">What will get in the way today?<input type="text" id="obst" placeholder="Long day at the office, tired by 6"></label>
+      <label for="plan">If that happens, then I will…<input type="text" id="plan" placeholder="Walk 20 minutes right after I park, before I go inside"></label>
+    </div>
+    <div class="card">
+      <div id="habits"><p class="empty">Your habits show once the plan loads.</p></div>
+      <div class="daybar"><span id="dayStatus" class="pill">0 of 5</span><button class="btn" id="restBtn">Take today as a rest day</button></div>
+      <p class="err" id="saveErr" hidden></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-streak">
+    <h2 id="h-streak">Streak</h2>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="sBest">0</b><span>best streak</span></div>
+      <div class="stat"><b id="sPct">0%</b><span>days kept, last 30</span></div>
+      <div class="stat"><b id="sVotes">0</b><span>habits done, all time</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <span class="lbl">Last 5 weeks</span>
+      <div class="grid" id="grid" aria-label="Last 35 days"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Kept</span><span><i style="background:var(--tk)"></i>Rest day</span><span><i style="background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn)"></i>Partial</span><span><i style="background:var(--panel-2)"></i>Missed</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-str">
+    <h2 id="h-str">Habit strength</h2>
+    <p class="sec-sub">How automatic each habit is likely to be by now. In a UCL study, habits took a median of 66 days to plateau, with a range of 18 to 254. The curve rises fast and then flattens, so the first two months are the hardest.</p>
+    <div class="card" id="strength"><p class="empty">Shows once the plan loads.</p></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-ins">
+    <h2 id="h-ins">What your data says</h2>
+    <div class="card"><ul class="ins" id="insights"><li class="empty">Insights show after a few days of check-ins.</li></ul></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-lag">
+    <h2 id="h-lag">Results lag habits</h2>
+    <p class="sec-sub">You'll feel the habits within months. Income and the lifestyle take years. The flat stretch in the middle is normal. Keep going through it.</p>
+    <div class="lag" id="lag"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-road">
+    <h2 id="h-road">The road there</h2>
+    <p class="sec-sub">Each step has a date and what it takes. The highlighted one is the only one to worry about now.</p>
+    <div class="card"><ol class="road" id="road"><li class="empty">Milestones show once the plan loads.</li></ol></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-price">
+    <h2 id="h-price">Shoot high, land halfway</h2>
+    <p class="sec-sub">The full moonshot, with real numbers on it, and what landing at 50% still gets you.</p>
+    <div class="two" id="tiers"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <span class="lbl">The moonshot, per month</span>
+      <div class="scroll"><table><thead><tr><th>Item</th><th style="text-align:right">Low</th><th style="text-align:right">High</th></tr></thead><tbody id="price"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody><tfoot id="priceFoot"></tfoot></table></div>
+      <p class="note" id="priceNote"></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-rev">
+    <h2 id="h-rev">Sunday review</h2>
+    <p class="sec-sub" id="revSub">Ten minutes, once a week. Look at the grid and the insights first.</p>
+    <div class="card rev">
+      <label for="rWin">What went right this week?<textarea id="rWin"></textarea></label>
+      <label for="rMiss">What slipped, and why?<textarea id="rMiss"></textarea></label>
+      <label for="rNext">The one thing for next week<input type="text" id="rNext"></label>
+      <p class="err" id="revErr" hidden></p>
+      <div class="row"><button class="btn main" id="revBtn">Save review</button><span class="saved" id="revSaved" hidden>Saved</span></div>
+      <div class="past" id="past"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-pr">
+    <h2 id="h-pr">Why it works this way</h2>
+    <div class="pr" id="principles"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-sync" id="sync">
+    <h2 id="h-sync">Phone sync</h2>
+    <p class="sec-sub" id="syncSub">Loading…</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row"><button class="btn main" id="copyBtn">Copy code</button><span class="saved" id="copyOk" hidden>Copied</span><a id="phoneLink" hidden target="_blank" rel="noopener">Open the phone app</a></div>
+      <textarea id="codeOut" readonly hidden aria-label="Your code. Select it and copy."></textarea>
+      <label for="codeIn" class="lbl" id="codeInLbl">Paste a code</label>
+      <textarea id="codeIn" placeholder="Paste the code here"></textarea>
+      <p class="err" id="codeErr" hidden></p>
+      <div class="row"><button class="btn" id="codeBtn">Import</button><span class="saved" id="codeOk" hidden></span></div>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+var TZ="America/Los_Angeles", START="2026-11-30", END="2030-11-30";
+var db=null, sample=null, vision=null, checks={}, reviews=[], loc="la", voice="mentor", userVoice=false, KEEP=4;
+var MODE="claude", PHONE_URL="https://jj672604.github.io/future-me-2030/", CLAUDE_URL="https://claude.ai/artifact/EYUoLDfd1Tfn7UyapzQtYj", syncedAt="", readyCode="";
+
+function ymd(d){ try{ return d.toLocaleDateString("en-CA",{timeZone:TZ}); }catch(e){ return d.toISOString().slice(0,10); } }
+function addDays(s,n){ var d=new Date(s+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function diffDays(a,b){ return Math.round((new Date(b+"T12:00:00Z")-new Date(a+"T12:00:00Z"))/864e5); }
+function dow(s){ return new Date(s+"T12:00:00Z").getUTCDay(); }
+function weekStart(s){ return addDays(s,-((dow(s)+6)%7)); }
+var TODAY=ymd(new Date());
+function $(id){ return document.getElementById(id); }
+function el(tag,attrs,kids){ var e=document.createElement(tag); attrs=attrs||{}; for(var k in attrs){ if(k==="text") e.textContent=attrs[k]; else if(k==="cls") e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c!=null) e.appendChild(typeof c==="string"?document.createTextNode(c):c); }); return e; }
+function money(n){ return n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e4?"$"+Math.round(n/1e3)+"k":"$"+Math.round(n).toLocaleString("en-US"); }
+function safeUrl(u){ return typeof u==="string"&&u.indexOf("https://")===0?u:null; }
+
+/* streak rules: a day counts when at least KEEP habits are done, or it is the week's one rest day */
+function doneCount(c){ var h=c&&c.habits||{}, n=0; for(var k in h) if(h[k]) n++; return n; }
+function dayState(s){ var c=checks[s]; if(!c) return "miss"; if(c.rest) return "rest"; var n=doneCount(c); return n>=KEEP?"kept":n>0?"part":"miss"; }
+function counts(s){ var st=dayState(s); return st==="kept"||st==="rest"; }
+function streakEnding(s){ var n=0; while(counts(s)){ n++; s=addDays(s,-1); } return n; }
+function currentStreak(){ return counts(TODAY)?streakEnding(TODAY):streakEnding(addDays(TODAY,-1)); }
+function bestStreak(){ var best=0; Object.keys(checks).forEach(function(k){ if(counts(k)&&!counts(addDays(k,-1))){ var n=0,s=k; while(counts(s)){ n++; s=addDays(s,1); } best=Math.max(best,n); } }); return best; }
+function restUsedThisWeek(except){ var ws=weekStart(TODAY); for(var i=0;i<7;i++){ var d=addDays(ws,i); if(d!==except&&checks[d]&&checks[d].rest) return true; } return false; }
+/* habit strength: an asymptotic curve that reaches 95% at 66 repetitions (Lally et al. 2010 median) */
+function strength(reps){ return 1-Math.exp(-3*reps/66); }
+function reps(id){ var n=0; for(var k in checks){ var h=checks[k].habits||{}; if(h[id]) n++; } return n; }
+
+/* ---------- skyline: one window per day ---------- */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+var TOTAL=diffDays(START,END)+1, CITY=(function(){
+  var r=rng(2030), b=[], cells=0, x=2;
+  while(cells<TOTAL){
+    var tokyo=cells>TOTAL*0.5, w=3+Math.floor(r()*(tokyo?3:4)), h=tokyo?16+Math.floor(r()*22):8+Math.floor(r()*14);
+    if(tokyo && !b.some(function(q){return q.tower;}) && cells>TOTAL*0.7){ w=4; h=40; b.push({x:x,w:w,h:h,tower:true}); }
+    else b.push({x:x,w:w,h:h});
+    cells+=w*h; x+=w+1+(r()<0.25?1:0);
+  }
+  return {b:b, cols:x+1};
+})();
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawCity(){
+  var cv=$("city"), P=6, rows=44, W=CITY.cols*P, H=rows*P+P*2;
+  cv.width=W; cv.height=H; var x=cv.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,cssVar("--sky-3")); g.addColorStop(.6,cssVar("--sky-2")); g.addColorStop(1,cssVar("--sky-1"));
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  var cols={kept:cssVar("--win-on"),rest:cssVar("--win-rest"),part:cssVar("--win-part"),off:cssVar("--win-off")}, i=0, lit=0, today=diffDays(START,TODAY);
+  CITY.b.forEach(function(bd){
+    var top=H-P-bd.h*P;
+    x.fillStyle=cssVar("--bldg"); x.fillRect(bd.x*P-1,top-2,bd.w*P+1,bd.h*P+2+P);
+    if(bd.tower){ x.fillRect(bd.x*P+bd.w*P/2-2,top-P*5,4,P*5); x.fillRect(bd.x*P+P,top-P*2,bd.w*P-P*2,P*2); }
+    for(var row=bd.h-1;row>=0;row--) for(var c=0;c<bd.w;c++){
+      if(i>=TOTAL) return;
+      var d=addDays(START,i), st=i>today?"off":dayState(d); if(st==="miss") st="off";
+      if(st==="kept"||st==="rest") lit++;
+      x.fillStyle=cols[st]; x.fillRect(bd.x*P+c*P+1,top+row*P+1,P-2,P-2);
+      if(i===today){ x.strokeStyle=cssVar("--la"); x.lineWidth=1; x.strokeRect(bd.x*P+c*P+.5,top+row*P+.5,P-1,P-1); }
+      i++;
+    }
+  });
+  $("litCount").textContent=lit.toLocaleString("en-US");
+}
+try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawCity); new MutationObserver(drawCity).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
+
+/* ---------- render ---------- */
+function renderHero(){
+  var left=Math.max(0,diffDays(TODAY,END)), done=Math.max(0,diffDays(START,TODAY));
+  $("todayLbl").textContent=new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  $("count").firstChild.textContent=left.toLocaleString("en-US")+" days";
+  $("countSub").textContent="until a place in LA, a place in Tokyo and time that belongs to you. Day "+(done+1).toLocaleString("en-US")+" of "+TOTAL.toLocaleString("en-US")+". The habits come first and the results come later, often years later.";
+  var ph=$("phase"); ph.textContent="";
+  (vision&&vision.phases||[]).forEach(function(p){ var cls=TODAY<p.from?"":TODAY>p.to?"past":"now"; ph.appendChild(el("div",{cls:cls},[el("b",{text:p.name}),p.focus])); });
+  var bn=$("banners"); bn.textContent="";
+  var y=addDays(TODAY,-1);
+  if(Object.keys(checks).length && !counts(y) && !counts(TODAY)) bn.appendChild(el("div",{cls:"banner warn"},[el("div",{},[el("b",{text:"Never miss twice"}),"Yesterday didn't count. One miss doesn't hurt a habit much. Two in a row starts a new pattern. Today, the two-minute versions are enough."])]));
+  var md=TODAY.slice(5), fresh=dow(TODAY)===1?"It's Monday":TODAY.slice(8)==="01"?"It's the first of the month":md==="10-20"?"It's your birthday":md==="01-01"?"It's a new year":null;
+  if(fresh) bn.appendChild(el("div",{cls:"banner fresh"},[el("div",{},[el("b",{text:fresh+". A clean start."}),"Researchers found people start goals more often after dates like this. Use it: pick one habit to tighten this week."])]));
+  drawCity();
+}
+function renderScene(){
+  ["locLa","locTk","locRoad"].forEach(function(id){ var b=$(id); b.setAttribute("aria-pressed",String(b.dataset.k===loc)); });
+  var s=vision&&vision.scenes&&vision.scenes[loc];
+  if(!s){ $("sceneText").textContent="Your scenes show once the plan loads."; $("sceneText").className="empty"; return; }
+  $("sceneClock").textContent=s.clock||""; $("sceneText").className=""; $("sceneText").textContent=s.text||"";
+}
+function renderVoice(){
+  ["vMentor","vStraight"].forEach(function(id){ var b=$(id); b.setAttribute("aria-pressed",String(b.dataset.v===voice)); });
+  $("voiceLbl").textContent=voice==="mentor"?"Mentor":"Straight talk";
+  $("voiceCard").style.setProperty("--c",voice==="mentor"?"var(--tk)":"var(--la)");
+  var pool=vision&&vision.messages&&vision.messages[voice];
+  if(!pool||!pool.length){ $("voiceMsg").textContent="Messages show once the plan loads."; return; }
+  $("voiceMsg").className=""; $("voiceMsg").textContent=pool[(diffDays(START,TODAY)%pool.length+pool.length)%pool.length];
+}
+function renderHabits(){
+  var host=$("habits"); host.textContent="";
+  var hs=vision&&vision.habits||[]; if(!hs.length){ host.appendChild(el("p",{cls:"empty",text:"Your habits show once the plan loads."})); return; }
+  KEEP=Math.max(1,hs.length-1);
+  var c=checks[TODAY]||{}, h=c.habits||{};
+  hs.forEach(function(x){
+    var id="h_"+x.id, cb=el("input",{type:"checkbox",cls:"chk",id:id});
+    cb.checked=!!h[x.id]; cb.addEventListener("change",function(){ toggleHabit(x.id,cb.checked); });
+    host.appendChild(el("div",{cls:"habit"},[cb, el("label",{for:id},[
+      el("b",{text:x.name}), el("div",{text:"Today: "+x.today}),
+      x.min?el("div",{cls:"min"},[el("b",{text:"Bad day: "}),x.min]):null,
+      x.cue?el("div",{cls:"min"},[el("b",{text:"Cue: "}),x.cue]):null,
+      el("div",{cls:"fut"},[el("b",{text:"Future you: "}),x.future]),
+      el("div",{cls:"cost"},[el("b",{text:"What it costs: "}),x.cost])
+    ])]));
+  });
+  var n=doneCount(c), st=dayState(TODAY), p=$("dayStatus");
+  p.textContent=st==="rest"?"Rest day":n+" of "+hs.length+(n>=KEEP?", streak kept":"");
+  p.className="pill"+(st==="kept"||st==="rest"?" ok":n?" warn":"");
+  var rb=$("restBtn"); rb.textContent=c.rest?"Undo rest day":"Take today as a rest day"; rb.hidden=!c.rest&&restUsedThisWeek(TODAY);
+  if(document.activeElement!==$("obst")) $("obst").value=c.obstacle||"";
+  if(document.activeElement!==$("plan")) $("plan").value=c.plan||"";
+}
+function renderStats(){
+  $("sStreak").textContent=currentStreak(); $("sBest").textContent=Math.max(bestStreak(),currentStreak());
+  var kept=0; for(var i=0;i<30;i++) if(counts(addDays(TODAY,-i))) kept++;
+  $("sPct").textContent=Math.round(kept/30*100)+"%";
+  var v=0; for(var k in checks) v+=doneCount(checks[k]); $("sVotes").textContent=v;
+  var g=$("grid"); g.textContent=""; var first=addDays(weekStart(TODAY),-28);
+  for(var j=0;j<35;j++){ var d=addDays(first,j), cls=d>TODAY?"fut":dayState(d); if(d===TODAY) cls+=" now"; g.appendChild(el("i",{cls:cls,title:d+": "+(d>TODAY?"ahead":dayState(d))})); }
+}
+function curve(r){
+  var ns="http://www.w3.org/2000/svg", s=document.createElementNS(ns,"svg"); s.setAttribute("viewBox","0 0 120 40"); s.setAttribute("aria-hidden","true");
+  var d="M2 38"; for(var t=0;t<=100;t+=4){ d+=" L"+(2+t*1.16).toFixed(1)+" "+(38-strength(t)*34).toFixed(1); }
+  var p=document.createElementNS(ns,"path"); p.setAttribute("d",d); p.setAttribute("fill","none"); p.setAttribute("stroke","var(--line)"); p.setAttribute("stroke-width","2"); s.appendChild(p);
+  var cx=2+Math.min(r,100)*1.16, cy=38-strength(r)*34, c=document.createElementNS(ns,"circle"); c.setAttribute("cx",cx.toFixed(1)); c.setAttribute("cy",cy.toFixed(1)); c.setAttribute("r","4"); c.setAttribute("fill","var(--ok)"); s.appendChild(c);
+  return s;
+}
+function renderStrength(){
+  var host=$("strength"); host.textContent=""; var hs=vision&&vision.habits||[];
+  if(!hs.length){ host.appendChild(el("p",{cls:"empty",text:"Shows once the plan loads."})); return; }
+  hs.forEach(function(h){
+    var r=reps(h.id), pct=Math.round(strength(r)*100), left=Math.max(0,66-r);
+    var bar=el("div",{cls:"bar"},[el("i",{style:"width:"+pct+"%"})]);
+    host.appendChild(el("div",{cls:"str"},[el("div",{},[el("b",{text:h.name+" · "+pct+"%"}),el("small",{text:r+" times done"+(left?". About "+left+" more to reach the typical plateau.":". Past the typical plateau. Keep it there.")}),bar]),curve(r)]));
+  });
+  host.appendChild(el("p",{cls:"note",style:"margin-top:10px",text:"An estimate from one study's average. Your own curve may be faster or slower."}));
+}
+function renderInsights(){
+  var host=$("insights"); host.textContent=""; var hs=vision&&vision.habits||[], days=Object.keys(checks).length, out=[];
+  if(days<3){ host.appendChild(el("li",{cls:"empty",text:"Insights show after three days of check-ins."})); return; }
+  var c14={}; hs.forEach(function(h){ c14[h.id]=0; }); var n14=0;
+  for(var i=0;i<14;i++){ var d=addDays(TODAY,-i), c=checks[d]; if(c&&!c.rest){ n14++; hs.forEach(function(h){ if(c.habits&&c.habits[h.id]) c14[h.id]++; }); } }
+  if(n14){ var weak=hs.slice().sort(function(a,b){ return c14[a.id]-c14[b.id]; })[0], strong=hs.slice().sort(function(a,b){ return c14[b.id]-c14[a.id]; })[0];
+    out.push(["Weakest habit, last 14 days: "+weak.name+" ("+c14[weak.id]+" of "+n14+" check-ins)","Shrink it this week. Bad-day version: "+(weak.min||weak.today)]);
+    if(strong.id!==weak.id) out.push(["Strongest: "+strong.name+" ("+c14[strong.id]+" of "+n14+")","Stack the weak one right after it, so the strong habit becomes its cue."]); }
+  var miss=[0,0,0,0,0,0,0], seen=[0,0,0,0,0,0,0], names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  for(var j=1;j<=56;j++){ var dd=addDays(TODAY,-j); if(dd<START) break; seen[dow(dd)]++; if(!counts(dd)) miss[dow(dd)]++; }
+  var worst=-1; for(var w=0;w<7;w++) if(seen[w]>=2&&(worst<0||miss[w]/seen[w]>miss[worst]/seen[worst])) worst=w;
+  if(worst>=0&&miss[worst]>0) out.push(["Hardest day of the week: "+names[worst]+" ("+miss[worst]+" of "+seen[worst]+" missed)","Write that day's if-then plan the night before."]);
+  var plans=0, kept=0; Object.keys(checks).forEach(function(k){ var c=checks[k]; if(c.plan){ plans++; if(counts(k)) kept++; } });
+  var noPlan=days-plans, keptNo=Object.keys(checks).filter(function(k){ return !checks[k].plan&&counts(k); }).length;
+  if(plans>=3&&noPlan>=3) out.push(["Days with an if-then plan: "+Math.round(kept/plans*100)+"% kept. Without one: "+Math.round(keptNo/noPlan*100)+"%","Your own data on whether the plan helps."]);
+  out.push(["Current streak "+currentStreak()+", best "+Math.max(bestStreak(),currentStreak()),"Streaks measure consistency, not progress. The lit windows above are the progress."]);
+  out.forEach(function(o){ host.appendChild(el("li",{},[o[0],el("small",{text:o[1]})])); });
+}
+function renderLag(){ var host=$("lag"); host.textContent=""; (vision&&vision.lag||[]).forEach(function(l){ host.appendChild(el("div",{},[el("b",{text:l.what}),el("span",{text:l.when}),el("span",{text:l.note||""})])); }); }
+function renderRoad(){
+  var host=$("road"); host.textContent=""; var ms=vision&&vision.milestones||[];
+  if(!ms.length){ host.appendChild(el("li",{cls:"empty",text:"Milestones show once the plan loads."})); return; }
+  ms.forEach(function(m){
+    var pill=m.status==="done"?el("span",{cls:"pill ok",text:"Done"}):m.status==="next"?el("span",{cls:"pill la",text:"Next"}):null;
+    host.appendChild(el("li",{cls:"ms "+(m.status||"")},[el("div",{cls:"when",text:m.when}),el("div",{},[el("h3",{},[m.title,pill]),el("p",{text:m.takes||""})])]));
+  });
+}
+function renderPrice(){
+  var body=$("price"), foot=$("priceFoot"), tiers=$("tiers"); body.textContent=""; foot.textContent=""; tiers.textContent="";
+  var p=vision&&vision.price; if(!p||!p.items){ body.appendChild(el("tr",{},[el("td",{colspan:"3",cls:"empty",text:"Loading…"})])); return; }
+  var lo=0, hi=0, keep=p.keepRate||0.55;
+  p.items.forEach(function(it){ lo+=it.low; hi+=it.high; body.appendChild(el("tr",{},[el("td",{},[it.item, it.sub?el("div",{cls:"note",text:it.sub}):null]),el("td",{cls:"n",text:money(it.low)}),el("td",{cls:"n",text:money(it.high)})])); });
+  foot.appendChild(el("tr",{},[el("td",{text:"Per month"}),el("td",{cls:"n",text:money(lo)}),el("td",{cls:"n",text:money(hi)})]));
+  tiers.appendChild(el("div",{cls:"tier moon"},[el("span",{cls:"lbl",text:"Moonshot"}),el("b",{cls:"big",text:money(lo*12/keep)+" to "+money(hi*12/keep)}),el("span",{cls:"note",text:"before-tax income a year, for the full life below"})]));
+  var l=p.landing||{}, half=el("ul"); (l.items||[]).forEach(function(t){ half.appendChild(el("li",{text:t})); });
+  tiers.appendChild(el("div",{cls:"tier half"},[el("span",{cls:"lbl",text:"Land at 50%"}),el("b",{cls:"big",text:money(lo*6/keep)+" to "+money(hi*6/keep)}),el("span",{cls:"note",text:l.text||"before-tax income a year"}),half]));
+  $("priceNote").textContent=p.note||"";
+}
+function renderPrinciples(){
+  var host=$("principles"); host.textContent="";
+  (vision&&vision.principles||[]).forEach(function(x){ var u=safeUrl(x.url); host.appendChild(el("div",{},[el("b",{text:x.title}),x.text,u?el("div",{style:"margin-top:6px"},[el("a",{href:u,target:"_blank",rel:"noopener",text:x.source||"Source"})]):(x.source?el("div",{cls:"note",style:"margin-top:6px",text:x.source}):null)])); });
+}
+function renderReviews(){
+  var host=$("past"); host.textContent="";
+  reviews.slice(0,4).forEach(function(r){ host.appendChild(el("div",{},[el("b",{text:"Week of "+r.id}),el("p",{style:"margin:4px 0 0",text:"Next: "+(r.next||"")})])); });
+  var wk=weekStart(TODAY), mine=reviews.filter(function(r){ return r.id===wk; })[0];
+  $("revSub").textContent=mine?"This week's review is saved. You can still edit it.":dow(TODAY)===0?"It's Sunday. Ten minutes, then plan the week.":"Ten minutes, once a week. Sunday works best.";
+  if(mine&&document.activeElement.tagName!=="TEXTAREA"&&document.activeElement.id!=="rNext"){ $("rWin").value=mine.win||""; $("rMiss").value=mine.miss||""; $("rNext").value=mine.next||""; }
+}
+function renderData(){ renderHero(); renderVoice(); renderHabits(); renderStats(); renderStrength(); renderInsights(); }
+function renderAll(){ renderData(); renderScene(); renderLag(); renderRoad(); renderPrice(); renderReviews(); renderPrinciples(); }
+
+/* ---------- writes ---------- */
+function showErr(id,msg){ var e=$(id); e.textContent=msg; e.hidden=!msg; }
+function saveToday(patch){
+  var c=Object.assign({},checks[TODAY]||{habits:{}},patch,{at:new Date().toISOString()});
+  checks[TODAY]=c; renderData();
+  if(MODE==="local"){ showErr("saveErr",lsPut()?"":"Couldn't save on this phone. Storage may be full or blocked."); prepareCode(); return; }
+  if(!db){ showErr("saveErr","Not connected yet. Try again in a moment."); return; }
+  db.collection("checkins").doc(TODAY).set(c).then(function(){ showErr("saveErr",""); },function(){ showErr("saveErr","Couldn't save. Check your connection and try again."); });
+}
+/* ---------- local storage (phone app) ---------- */
+function lsGet(){ try{ return JSON.parse(localStorage.getItem("fm-data")||"{}")||{}; }catch(e){ return {}; } }
+function lsPut(){ var rv={}; reviews.forEach(function(r){ var x=Object.assign({},r); delete x.id; rv[r.id]=x; });
+  try{ localStorage.setItem("fm-data",JSON.stringify({vision:vision,checkins:checks,reviews:rv,syncedAt:syncedAt})); return true; }catch(e){ return false; } }
+function revArr(map){ return Object.keys(map||{}).map(function(k){ var x=Object.assign({},map[k]); x.id=k; return x; }).sort(function(a,b){ return a.id<b.id?1:-1; }); }
+function toggleHabit(id,on){ var h=Object.assign({},(checks[TODAY]||{}).habits||{}); h[id]=on; saveToday({habits:h}); }
+$("restBtn").addEventListener("click",function(){ saveToday({rest:!(checks[TODAY]||{}).rest}); });
+var tmr; function saveWoop(){ clearTimeout(tmr); tmr=setTimeout(function(){ saveToday({obstacle:$("obst").value.trim().slice(0,200),plan:$("plan").value.trim().slice(0,200)}); },800); }
+$("obst").addEventListener("input",saveWoop); $("plan").addEventListener("input",saveWoop);
+document.querySelectorAll("[data-k]").forEach(function(b){ b.addEventListener("click",function(){ loc=b.dataset.k; renderScene(); try{ localStorage.setItem("fm-loc",loc); }catch(e){} }); });
+document.querySelectorAll("[data-v]").forEach(function(b){ b.addEventListener("click",function(){ voice=b.dataset.v; userVoice=true; renderVoice(); try{ localStorage.setItem("fm-voice",voice); }catch(e){} }); });
+try{ loc=localStorage.getItem("fm-loc")||loc; var sv=localStorage.getItem("fm-voice"); if(sv){ voice=sv; userVoice=true; } }catch(e){}
+["rWin","rMiss","rNext"].forEach(function(id){ $(id).addEventListener("input",function(){ showErr("revErr",""); $("revSaved").hidden=true; }); });
+$("revBtn").addEventListener("click",function(){
+  var r={win:$("rWin").value.trim().slice(0,600),miss:$("rMiss").value.trim().slice(0,600),next:$("rNext").value.trim().slice(0,200),at:new Date().toISOString()};
+  if(!r.next){ showErr("revErr","Add the one thing for next week first."); return; }
+  if(MODE==="local"){ var id=weekStart(TODAY); reviews=reviews.filter(function(x){ return x.id!==id; }); r.id=id; reviews.unshift(r); reviews.sort(function(a,b){ return a.id<b.id?1:-1; });
+    if(lsPut()){ $("revSaved").hidden=false; renderReviews(); prepareCode(); } else showErr("revErr","Couldn't save on this phone."); return; }
+  if(!db){ showErr("revErr","Not connected yet. Try again in a moment."); return; }
+  db.collection("reviews").doc(weekStart(TODAY)).set(r).then(function(){ $("revSaved").hidden=false; },function(){ showErr("revErr","Couldn't save. Try again."); });
+});
+
+/* ---------- ask future you ---------- */
+$("askIn").addEventListener("input",function(){ showErr("askErr",""); });
+$("askBtn").addEventListener("click",function(){
+  var q=$("askIn").value.trim(); if(!q){ showErr("askErr","Type a question first."); return; }
+  if(!sample||!vision) return;
+  var recent=[]; for(var i=13;i>=0;i--){ var d=addDays(TODAY,-i), c=checks[d]; recent.push(d+": "+dayState(d)+(c&&c.obstacle?" (obstacle: "+c.obstacle+")":"")); }
+  var style=voice==="mentor"?"a calm mentor: warm, patient, specific":"a blunt friend: direct, no excuses accepted, still on his side";
+  var prompt="You are Justin four years from now (November 2030). You run your own analytics work with automated income on the side, live between a Los Angeles penthouse and a Tokyo apartment, and have a part-time chef and a driver. Today Justin is 26, works full time in an office job, is finishing a Business Analytics degree (spring 2027) and building side income about 8 hours a week. Talk to him as "+style+". Ground every answer in his plan and data below. Name one concrete next action he can do today. Be honest that results lag habits by months or years. Under 110 words. Plain text, no em dashes, no lists, no hype words.\n\nHabits: "+JSON.stringify((vision.habits||[]).map(function(h){ return h.name+" (today: "+h.today+")"; }))+"\nMilestones: "+JSON.stringify((vision.milestones||[]).map(function(m){ return m.when+" "+m.title+" ["+(m.status||"later")+"]"; }))+"\nCurrent streak: "+currentStreak()+" days. Last 14 days:\n"+recent.join("\n")+"\n\nHis question: "+q;
+  var out=$("askOut"); out.hidden=false; out.textContent="Thinking…"; $("askBtn").disabled=true;
+  sample(prompt,{modelTier:"quick",cache:false,onText:function(e){ out.textContent=e.text; }}).then(function(r){ out.textContent=r.text; },function(e){ var code=e&&e.code; out.textContent=code==="rate_limited"?"Too many questions for now. Try again in a few minutes.":code==="not_granted"?"Asking is turned off for this page.":"Couldn't get an answer. Try again."; if(code==="not_granted") $("askBox").hidden=true; }).finally(function(){ $("askBtn").disabled=false; });
+});
+
+/* ---------- sync codes: check-ins travel between the phone app and the Claude page ---------- */
+function b64u(b){ var s=""; for(var i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; var s=atob(t), b=new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
+function pipe(b,st){ return new Response(new Blob([b]).stream().pipeThrough(st)).arrayBuffer().then(function(a){ return new Uint8Array(a); }); }
+function encodeSync(){ var raw=new TextEncoder().encode(JSON.stringify({checkins:checks,reviews:lsReviews()}));
+  if(window.CompressionStream) return pipe(raw,new CompressionStream("deflate-raw")).then(function(z){ return "FMS1."+b64u(z); },function(){ return "FMS0."+b64u(raw); });
+  return Promise.resolve("FMS0."+b64u(raw)); }
+function lsReviews(){ var m={}; reviews.forEach(function(r){ var x=Object.assign({},r); delete x.id; m[r.id]=x; }); return m; }
+function decodeSync(code){
+  var m=/^FMS([01])\.([A-Za-z0-9_-]+)$/.exec(String(code).replace(/\s+/g,""));
+  if(!m) return Promise.reject(new Error("That isn't a Future Me sync code. Copy it again and paste the whole thing."));
+  var b; try{ b=unb64u(m[2]); }catch(e){ return Promise.reject(new Error("The code is cut off. Copy it again.")); }
+  var p=m[1]==="1"?(window.DecompressionStream?pipe(b,new DecompressionStream("deflate-raw")):Promise.reject(new Error("This browser can't read compressed codes."))):Promise.resolve(b);
+  return p.then(function(x){ return clean(JSON.parse(new TextDecoder().decode(x))); }).catch(function(e){ throw e&&e.message&&/code|browser/.test(e.message)?e:new Error("The code is cut off or damaged. Copy it again."); });
+}
+/* only dated entries with known fields get through: pasted codes are untrusted */
+function clean(d){ var D=/^\d{4}-\d{2}-\d{2}$/, out={checkins:{},reviews:{}}, s=function(v,n){ return typeof v==="string"?v.slice(0,n):""; };
+  Object.keys(d&&d.checkins||{}).forEach(function(k){ var c=d.checkins[k]; if(!D.test(k)||!c||typeof c!=="object") return; var h={};
+    Object.keys(c.habits||{}).slice(0,12).forEach(function(id){ if(/^[a-z0-9_-]{1,24}$/i.test(id)) h[id]=c.habits[id]===true; });
+    out.checkins[k]={habits:h,rest:c.rest===true,obstacle:s(c.obstacle,200),plan:s(c.plan,200),at:s(c.at,40)}; });
+  Object.keys(d&&d.reviews||{}).forEach(function(k){ var r=d.reviews[k]; if(!D.test(k)||!r||typeof r!=="object") return; out.reviews[k]={win:s(r.win,600),miss:s(r.miss,600),next:s(r.next,200),at:s(r.at,40)}; });
+  return out; }
+function newer(a,b){ return !b||(a.at||"")>(b.at||""); }
+function prepareCode(){ readyCode=""; encodeSync().then(function(c){ readyCode=c; }); }
+function renderSync(){
+  var local=MODE==="local", n=Object.keys(checks).filter(function(k){ return !syncedAt||(checks[k].at||"")>syncedAt; }).length;
+  $("syncSub").textContent=local?"Everything saves on this phone, even offline. Once a week, copy the sync code and paste it into the Future Me page in the Claude app, so Home Base and your reminders see your streak."+(syncedAt?" Last copied "+syncedAt.slice(0,10)+". "+n+" days changed since.":" Not synced yet.")
+    :"The phone app works offline and keeps its own check-ins. Paste its sync code here to bring them in. Copy this page's code to send your check-ins from here to the phone.";
+  $("copyBtn").textContent=local?"Copy sync code":"Copy code for the phone";
+  $("codeInLbl").textContent=local?"Code from the Claude page":"Sync code from the phone app";
+  $("codeBtn").textContent="Import check-ins";
+  var u=safeUrl(local?CLAUDE_URL:PHONE_URL), a=$("phoneLink"); a.hidden=!u; if(u){ a.href=u; a.textContent=local?"Open the Claude page":"Open the phone app"; }
+  $("foot").textContent=local?"Phone app. Check-ins stay on this phone until you copy a sync code.":"Check-ins save to this page's data store. Claude Code reads them for Home Base and your reminders.";
+}
+$("copyBtn").addEventListener("click",function(){
+  var box=$("codeOut"), ok=$("copyOk"); if(!readyCode){ ok.hidden=false; ok.textContent="Getting the code ready. Tap again."; prepareCode(); return; }
+  box.value=readyCode; box.hidden=false;
+  var done=function(copied){ ok.hidden=false; ok.textContent=copied?"Copied":"Select the code above and copy it"; if(!copied){ box.focus(); box.select(); }
+    if(MODE==="local"){ syncedAt=new Date().toISOString(); lsPut(); renderSync(); } };
+  try{ navigator.clipboard.writeText(readyCode).then(function(){ done(true); },function(){ done(false); }); }catch(e){ done(false); }
+});
+$("codeIn").addEventListener("input",function(){ showErr("codeErr",""); $("codeOk").hidden=true; });
+$("codeBtn").addEventListener("click",function(){
+  var code=$("codeIn").value.trim(); if(!code){ showErr("codeErr","Paste a code first."); return; }
+  if(MODE==="claude"&&!db){ showErr("codeErr","Not connected yet. Try again in a moment."); return; }
+  $("codeBtn").disabled=true;
+  decodeSync(code).then(function(d){
+    var writes=[], nC=0, nR=0;
+    Object.keys(d.checkins).forEach(function(k){ if(newer(d.checkins[k],checks[k])){ nC++; checks[k]=d.checkins[k]; if(MODE==="claude") writes.push(db.collection("checkins").doc(k).set(d.checkins[k])); } });
+    var byId={}; reviews.forEach(function(r){ byId[r.id]=r; });
+    Object.keys(d.reviews).forEach(function(k){ if(newer(d.reviews[k],byId[k])){ nR++; var r=Object.assign({},d.reviews[k],{id:k}); byId[k]=r; if(MODE==="claude") writes.push(db.collection("reviews").doc(k).set(d.reviews[k])); } });
+    reviews=Object.keys(byId).map(function(k){ return byId[k]; }).sort(function(a,b){ return a.id<b.id?1:-1; });
+    return Promise.all(writes).then(function(){ if(MODE==="local") lsPut(); renderData(); renderReviews(); prepareCode();
+      $("codeOk").hidden=false; $("codeOk").textContent=nC||nR?"Imported "+nC+" days and "+nR+" reviews":"Already up to date"; $("codeIn").value=""; });
+  }).catch(function(e){ showErr("codeErr",e&&e.message?e.message:"Couldn't import that code."); }).finally(function(){ $("codeBtn").disabled=false; });
+});
+
+renderAll(); renderSync();
+(async function(){
+  var timer=setTimeout(function(){ if(!vision) $("countSub").textContent="Can't reach your saved plan yet."; },10000);
+  try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null; }catch(e){ db=null; }
+  if(!db){ clearTimeout(timer); MODE="local";
+    var s=lsGet(); vision=s.vision||null; checks=s.checkins||{}; reviews=revArr(s.reviews); syncedAt=s.syncedAt||"";
+    try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+    renderAll(); renderSync(); prepareCode();
+    fetch("plan.json",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(p){ if(p&&Array.isArray(p.habits)){ vision=p; lsPut(); renderAll(); } })
+      .catch(function(){ if(!vision) $("countSub").textContent="Open the app once with signal to load your plan."; });
+    return; }
+  prepareCode();
+  db.doc("vision/main").onSnapshot(function(s){ clearTimeout(timer); vision=s.exists?s.data():null; if(!vision) $("countSub").textContent="Your plan isn't set up yet. Ask Claude Code to seed it."; renderAll(); }, function(){ clearTimeout(timer); $("countSub").textContent="Couldn't load your plan."; });
+  db.collection("checkins").onSnapshot(function(snap){
+    var m={}; snap.docs.forEach(function(d){ m[d.id]=d.data(); }); checks=m;
+    if(!userVoice&&Object.keys(m).length&&!counts(addDays(TODAY,-1))) voice="straight";
+    renderData(); prepareCode();
+  });
+  db.collection("reviews").onSnapshot(function(snap){ reviews=snap.docs.map(function(d){ var x=d.data()||{}; x.id=d.id; return x; }).sort(function(a,b){ return a.id<b.id?1:-1; }); renderReviews(); prepareCode(); });
+  try{ sample=await window.claude.use("sample"); }catch(e){ sample=null; }
+  $("askBox").hidden=!sample;
+})();
+</script>
+
+<script>if("serviceWorker" in navigator) addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });</script>
+</body></html>
