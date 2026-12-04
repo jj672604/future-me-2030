@@ -18,7 +18,7 @@
    Color carries meaning: LA amber, Tokyo indigo, green kept, gold milestones. Misses are gray, never red. */
 :root{
   --bg:#f5f2ec; --panel:#ffffff; --panel-2:#ece7df; --line:#ddd6cb; --fg:#1a1724; --dim:#5b5666;
-  --la:#c2521f; --la-soft:#f6dcc8; --tk:#4646c2; --tk-soft:#dcdcf7; --gold:#a86f00; --gold-soft:#fbe9c4;
+  --la:#a3401a; --la-soft:#f6dcc8; --tk:#4646c2; --tk-soft:#dcdcf7; --gold:#855800; --gold-soft:#fbe9c4;
   --ok:#1f7646; --ok-bg:#d9efe1; --warn:#935600; --warn-bg:#fbe9cb; --ph2:#b86a12; --ph3:#a0478f;
   --f-d:"Unbounded","Segoe UI",system-ui,sans-serif; --f-b:"Manrope","Segoe UI",system-ui,sans-serif; --f-m:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
@@ -260,8 +260,9 @@ footer{font-size:13px;color:var(--dim)}
       <div class="card">
         <div id="habits"><p class="empty">Your habits show once the plan loads.</p></div>
         <div class="daybar"><span id="dayStatus" class="pill">0 of 5</span><button class="btn" id="restBtn">Take today as a rest day</button></div>
-        <p class="err" id="saveErr" hidden></p>
+        <p class="err" role="alert" id="saveErr" hidden></p>
       </div>
+      <p class="note">Days start at midnight Los Angeles time, even in Japan, where that's 5 pm.</p>
       <div class="card woop">
         <label for="obst">What will get in the way today?<input type="text" id="obst" placeholder="Long day at the office, tired by 6"></label>
         <label for="plan">If that happens, then I will…<input type="text" id="plan" placeholder="Walk 20 minutes right after I park, before I go inside"></label>
@@ -279,9 +280,9 @@ footer{font-size:13px;color:var(--dim)}
         <div class="ask" id="askBox" hidden>
           <label for="askIn" class="lbl">Ask future you</label>
           <textarea id="askIn" placeholder="I skipped two workouts and feel behind. What do I do this week?"></textarea>
-          <p class="err" id="askErr" hidden></p>
+          <p class="err" role="alert" id="askErr" hidden></p>
           <div class="row"><button class="btn main" id="askBtn">Ask</button><span class="note">Uses your plan and your last 14 days.</span></div>
-          <p class="answer" id="askOut" hidden></p>
+          <p class="answer" id="askOut" aria-live="polite" hidden></p>
         </div>
       </div>
       <div class="card scene">
@@ -305,7 +306,7 @@ footer{font-size:13px;color:var(--dim)}
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <span class="lbl">Last 5 weeks</span>
-      <div class="grid" id="grid" aria-label="Last 35 days"></div>
+      <div class="grid" id="grid" role="img" aria-label="Last 35 days"></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>Kept</span><span><i style="background:var(--tk)"></i>Rest day</span><span><i style="background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn)"></i>Partial</span><span><i style="background:var(--panel-2)"></i>Missed</span></div>
     </div>
     <section class="sec" aria-labelledby="h-str">
@@ -351,7 +352,7 @@ footer{font-size:13px;color:var(--dim)}
         <label for="rWin">What went right this week?<textarea id="rWin"></textarea></label>
         <label for="rMiss">What slipped, and why?<textarea id="rMiss"></textarea></label>
         <label for="rNext">The one thing for next week<input type="text" id="rNext"></label>
-        <p class="err" id="revErr" hidden></p>
+        <p class="err" role="alert" id="revErr" hidden></p>
         <div class="row"><button class="btn main" id="revBtn">Save review</button><span class="saved" id="revSaved" hidden>Saved</span></div>
         <div class="past" id="past"></div>
       </div>
@@ -364,7 +365,7 @@ footer{font-size:13px;color:var(--dim)}
         <textarea id="codeOut" readonly hidden aria-label="Your code. Select it and copy."></textarea>
         <label for="codeIn" class="lbl" id="codeInLbl">Paste a code</label>
         <textarea id="codeIn" placeholder="Paste the code here"></textarea>
-        <p class="err" id="codeErr" hidden></p>
+        <p class="err" role="alert" id="codeErr" hidden></p>
         <div class="row"><button class="btn" id="codeBtn">Import</button><span class="saved" id="codeOk" hidden></span></div>
       </div>
     </section>
@@ -385,7 +386,7 @@ footer{font-size:13px;color:var(--dim)}
 <script>
 var TZ="America/Los_Angeles", START="2026-11-30", END="2030-11-30";
 var db=null, sample=null, vision=null, checks={}, reviews=[], prog={milestones:{},at:""}, loc="la", voice="mentor", userVoice=false, KEEP=4;
-var MODE="claude", PHONE_URL="https://jj672604.github.io/future-me-2030/", CLAUDE_URL="https://claude.ai/artifact/EYUoLDfd1Tfn7UyapzQtYj", syncedAt="", readyCode="";
+var DBFAIL=false, MODE="claude", PHONE_URL="https://jj672604.github.io/future-me-2030/", CLAUDE_URL="https://claude.ai/artifact/EYUoLDfd1Tfn7UyapzQtYj", syncedAt="", readyCode="";
 var REDUCED=false; try{ REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 
 function ymd(d){ try{ return d.toLocaleDateString("en-CA",{timeZone:TZ}); }catch(e){ return d.toISOString().slice(0,10); } }
@@ -423,7 +424,7 @@ function bestStreak(){ var best=0; Object.keys(checks).forEach(function(k){ if(c
 function restUsedThisWeek(except){ var ws=weekStart(TODAY); for(var i=0;i<7;i++){ var d=addDays(ws,i); if(d!==except&&checks[d]&&checks[d].rest) return true; } return false; }
 function strength(reps){ return 1-Math.exp(-3*reps/66); }
 function reps(id){ var n=0; for(var k in checks){ var h=checks[k].habits||{}; if(h[id]) n++; } return n; }
-function litDays(){ var n=0; for(var k in checks) if(k>=START&&k<=END&&counts(k)) n++; return n; }
+function litDays(){ var n=0; for(var k in checks) if(k>=START&&k<=END&&dayState(k)!=="miss") n++; return n; }  /* partial days light up too, dimmer */
 
 /* ---------- milestones ---------- */
 function msList(){ return vision&&vision.milestones||[]; }
@@ -597,6 +598,7 @@ function renderHero(){
   if(nx){ ji.appendChild(icon(nx.icon)); var dl=diffDays(TODAY,nx.due||END); $("jTitle").textContent="Next: "+nx.title; $("jSub").textContent=(dl>=0?dl+" days left":Math.abs(dl)+" days past the target date")+" · "+msStepsDone(nx)+" of "+(nx.steps||[]).length+" steps"; }
   else { ji.appendChild(icon("home")); $("jTitle").textContent="Every milestone done"; $("jSub").textContent="You made it."; }
   var bn=$("banners"); bn.textContent=""; var y=addDays(TODAY,-1);
+  if(DBFAIL) bn.appendChild(el("div",{cls:"banner warn",role:"alert"},[el("div",{},[el("b",{text:"Couldn't reach your saved data"}),"Check-ins save on this device only, so Home Base and your reminders won't see them. Reload the page to try again."])]));
   if(Object.keys(checks).length&&!counts(y)&&!counts(TODAY)) bn.appendChild(el("div",{cls:"banner warn"},[el("div",{},[el("b",{text:"Never miss twice"}),"Yesterday didn't count. One miss barely touches a habit. Two in a row starts a new pattern. Today, the bad-day versions are enough."])]));
   var md=TODAY.slice(5), fresh=dow(TODAY)===1?"It's Monday":TODAY.slice(8)==="01"?"It's the first of the month":md==="10-20"?"It's your birthday":md==="01-01"?"It's a new year":null;
   if(fresh) bn.appendChild(el("div",{cls:"banner fresh"},[el("div",{},[el("b",{text:fresh+". A clean start."}),"People start goals more often after dates like this. Pick one habit to tighten this week."])]));
@@ -616,7 +618,13 @@ function renderVoice(){
   if(!pool||!pool.length){ $("voiceMsg").textContent="Messages show once the plan loads."; return; }
   $("voiceMsg").className=""; $("voiceMsg").textContent=pool[(diffDays(START,TODAY)%pool.length+pool.length)%pool.length];
 }
-function renderHabits(){
+/* rebuild a section without losing keyboard focus or open "details" panels */
+function keep(host,fn){ var a=document.activeElement, fid=a&&host.contains(a)?a.id:"", open={};
+  host.querySelectorAll("details[data-k]").forEach(function(d){ if(d.open) open[d.dataset.k]=1; }); fn();
+  host.querySelectorAll("details[data-k]").forEach(function(d){ if(open[d.dataset.k]) d.open=true; });
+  if(fid){ var e=$(fid); if(e) try{ e.focus({preventScroll:true}); }catch(x){ e.focus(); } } }
+function renderHabits(){ keep($("habits"),renderHabitsNow); }
+function renderHabitsNow(){
   var host=$("habits"); host.textContent="";
   var hs=vision&&vision.habits||[]; if(!hs.length){ host.appendChild(el("p",{cls:"empty",text:"Your habits show once the plan loads."})); return; }
   KEEP=Math.max(1,hs.length-1);
@@ -625,7 +633,7 @@ function renderHabits(){
     var id="h_"+x.id, cb=el("input",{type:"checkbox",cls:"chk",id:id});
     cb.checked=!!h[x.id]; cb.addEventListener("change",function(){ toggleHabit(x.id,cb.checked); });
     var more=el("div",{cls:"more"},[x.min?el("div",{},[el("b",{text:"Bad day: "}),x.min]):null, x.cue?el("div",{},[el("b",{text:"Cue: "}),x.cue]):null, el("div",{},[el("b",{text:"Future you: "}),x.future]), el("div",{},[el("b",{text:"What it costs: "}),x.cost])]);
-    host.appendChild(el("div",{cls:"habit"},[cb, el("div",{},[el("label",{for:id},[el("b",{text:x.name}),el("div",{text:x.today})]), el("details",{},[el("summary",{text:"Bad-day version, cue and why"}),more])])]));
+    host.appendChild(el("div",{cls:"habit"},[cb, el("div",{},[el("label",{for:id},[el("b",{text:x.name}),el("div",{text:x.today})]), el("details",{"data-k":x.id},[el("summary",{text:"Bad-day version, cue and why"}),more])])]));
   });
   var n=doneCount(c), st=dayState(TODAY), p=$("dayStatus");
   p.textContent=st==="rest"?"Rest day":n+" of "+hs.length+(n>=KEEP?", streak kept":"");
@@ -642,7 +650,9 @@ function renderStats(){
   $("sPct").textContent=Math.round(kept/30*100)+"%";
   var v=0; for(var k in checks) v+=doneCount(checks[k]); $("sVotes").textContent=v;
   var g=$("grid"); g.textContent=""; var first=addDays(weekStart(TODAY),-28);
-  for(var j=0;j<35;j++){ var d=addDays(first,j), cls=d>TODAY?"fut":dayState(d); if(d===TODAY) cls+=" now"; g.appendChild(el("i",{cls:cls,title:d+": "+(d>TODAY?"ahead":dayState(d))})); }
+  var tally={kept:0,rest:0,part:0,miss:0};
+  for(var j=0;j<35;j++){ var d=addDays(first,j), cls=d>TODAY?"fut":dayState(d); if(d<=TODAY&&d>=START) tally[dayState(d)]++; if(d===TODAY) cls+=" now"; g.appendChild(el("i",{cls:cls,title:d+": "+(d>TODAY?"ahead":dayState(d))})); }
+  g.setAttribute("aria-label","Last 5 weeks: "+tally.kept+" kept, "+tally.rest+" rest, "+tally.part+" partial, "+tally.miss+" missed");
 }
 function curve(r){
   var ns="http://www.w3.org/2000/svg", s=document.createElementNS(ns,"svg"); s.setAttribute("viewBox","0 0 120 40"); s.setAttribute("aria-hidden","true");
@@ -683,7 +693,8 @@ function stepList(m){
   return ul;
 }
 var confirmDone="";
-function renderRoad(){
+function renderRoad(){ keep($("v-road"),renderRoadNow); }
+function renderRoadNow(){
   var nc=$("nextCard"), path=$("path"); nc.textContent=""; path.textContent=""; var l=msList(), nx=msNext();
   if(!l.length){ nc.appendChild(el("p",{cls:"empty",text:"Milestones show once the plan loads."})); return; }
   if(nx){ var dl=diffDays(TODAY,nx.due||END), sd=msStepsDone(nx), tot=(nx.steps||[]).length;
@@ -692,7 +703,7 @@ function renderRoad(){
     nc.appendChild(el("div",{cls:"nc-days"},[el("b",{text:String(Math.abs(dl))}),el("span",{text:(dl>=0?"days left, target ":"days past the target, ")+fmtDate(nx.due||END)}),el("span",{cls:"pill gold",text:sd+" of "+tot+" steps"})]));
     nc.appendChild(stepList(nx));
     if(nx.unlocks) nc.appendChild(el("div",{cls:"unlocks"},[el("b",{text:"Unlocks: "}),nx.unlocks]));
-    var btn=el("button",{cls:"btn gold",text:confirmDone===nx.id?"Tap again to confirm":"Mark this milestone done"});
+    var btn=el("button",{cls:"btn gold",id:"msDoneBtn",text:confirmDone===nx.id?"Tap again to confirm":"Mark this milestone done"});
     btn.addEventListener("click",function(){ if(confirmDone!==nx.id){ confirmDone=nx.id; renderRoad(); return; } confirmDone=""; markDone(nx); });
     nc.appendChild(el("div",{cls:"row"},[btn,el("span",{cls:"note",text:nx.takes||""})]));
   } else nc.appendChild(el("div",{},[el("h2",{text:"Every milestone is done."}),el("p",{cls:"note",text:"Two cities. Time that's yours. Keep the habits that got you here."})]));
@@ -700,7 +711,7 @@ function renderRoad(){
     var sd=msStepsDone(m), tot=(m.steps||[]).length;
     var body=el("div",{cls:"body"},[el("div",{cls:"when",text:m.when+(m.due?" · "+fmtDate(m.due):"")}),el("h3",{},[m.title,st.done?el("span",{cls:"pill gold",text:"Done"}):cls==="next"?el("span",{cls:"pill la",text:"Next"}):null]),
       tot?el("div",{cls:"mini"},[el("i",{style:"width:"+Math.round(sd/tot*100)+"%"})]):null, m.unlocks?el("p",{text:"Unlocks: "+m.unlocks}):null]);
-    if(cls!=="next"&&tot) body.appendChild(el("details",{},[el("summary",{text:sd+" of "+tot+" steps"}),stepList(m)]));
+    if(cls!=="next"&&tot) body.appendChild(el("details",{"data-k":m.id},[el("summary",{text:sd+" of "+tot+" steps"}),stepList(m)]));
     path.appendChild(el("li",{cls:"node "+cls},[nd,body])); });
 }
 function renderLag(){ var host=$("lag"); host.textContent=""; (vision&&vision.lag||[]).forEach(function(l){ host.appendChild(el("div",{},[el("b",{text:l.what}),el("span",{text:l.when}),el("span",{text:l.note||""})])); }); }
@@ -774,6 +785,9 @@ $("revBtn").addEventListener("click",function(){
 });
 
 /* ---------- ask future you ---------- */
+function ageNow(){ var a=+TODAY.slice(0,4)-2000; return TODAY.slice(5)<"10-20"?a-1:a; }  /* born Oct 20, 2000 */
+function degreeLine(){ var g=msList().filter(function(m){ return m.id==="graduate"; })[0];
+  if(!g) return "is studying Business Analytics"; return msState(g).done?"has a Business Analytics degree":"is finishing a Business Analytics degree (target "+fmtDate(g.due||END)+")"; }
 $("askIn").addEventListener("input",function(){ showErr("askErr",""); });
 $("askBtn").addEventListener("click",function(){
   var q=$("askIn").value.trim(); if(!q){ showErr("askErr","Type a question first."); return; }
@@ -781,7 +795,7 @@ $("askBtn").addEventListener("click",function(){
   var recent=[]; for(var i=13;i>=0;i--){ var d=addDays(TODAY,-i), c=checks[d]; recent.push(d+": "+dayState(d)+(c&&c.obstacle?" (obstacle: "+c.obstacle+")":"")); }
   var style=voice==="mentor"?"a calm mentor: warm, patient, specific":"a blunt friend: direct, no excuses accepted, still on his side";
   var nx=msNext();
-  var prompt="You are Justin four years from now (November 2030). You run your own analytics work with automated income on the side, live between a Los Angeles penthouse and a Tokyo apartment, and have a part-time chef and a driver. Today Justin is 26, works full time in an office job, is finishing a Business Analytics degree (spring 2027) and building side income about 8 hours a week. Talk to him as "+style+". Ground every answer in his plan and data below. Name one concrete next action he can do today. Be honest that results lag habits by months or years. Under 110 words. Plain text, no em dashes, no lists, no hype words.\n\nHabits: "+JSON.stringify((vision.habits||[]).map(function(h){ return h.name+" (today: "+h.today+")"; }))+"\nNext milestone: "+(nx?nx.title+" ("+msStepsDone(nx)+" of "+(nx.steps||[]).length+" steps done)":"all done")+"\nCurrent streak: "+currentStreak()+" days. Last 14 days:\n"+recent.join("\n")+"\n\nHis question: "+q;
+  var prompt="You are Justin four years from now (November 2030). You run your own analytics work with automated income on the side, live between a Los Angeles penthouse and a Tokyo apartment, and have a part-time chef and a driver. Today Justin is "+ageNow()+", works full time in an office job, "+degreeLine()+" and is building side income about 8 hours a week. Talk to him as "+style+". Ground every answer in his plan and data below. Name one concrete next action he can do today. Be honest that results lag habits by months or years. Under 110 words. Plain text, no em dashes, no lists, no hype words.\n\nHabits: "+JSON.stringify((vision.habits||[]).map(function(h){ return h.name+" (today: "+h.today+")"; }))+"\nNext milestone: "+(nx?nx.title+" ("+msStepsDone(nx)+" of "+(nx.steps||[]).length+" steps done)":"all done")+"\nCurrent streak: "+currentStreak()+" days. Last 14 days:\n"+recent.join("\n")+"\n\nHis question: "+q;
   var out=$("askOut"); out.hidden=false; out.textContent="Thinking…"; $("askBtn").disabled=true;
   sample(prompt,{modelTier:"quick",cache:false,onText:function(e){ out.textContent=e.text; }}).then(function(r){ out.textContent=r.text; },function(e){ var code=e&&e.code; out.textContent=code==="rate_limited"?"Too many questions for now. Try again in a few minutes.":code==="not_granted"?"Asking is turned off for this page.":"Couldn't get an answer. Try again."; if(code==="not_granted") $("askBox").hidden=true; }).finally(function(){ $("askBtn").disabled=false; });
 });
@@ -811,6 +825,14 @@ function clean(d){ var D=/^\d{4}-\d{2}-\d{2}$/, out={checkins:{},reviews:{},prog
     out.progress={milestones:ms,at:s(p.at,40)}; }
   return out; }
 function newer(a,b){ return !b||(a.at||"")>(b.at||""); }
+/* milestone progress merges per milestone: a step or milestone done on either device stays done */
+function mergeProg(a,b){ var am=a.milestones||{}, bm=b.milestones||{}, ids={}, out={milestones:{},at:(a.at||"")>(b.at||"")?a.at||"":b.at||""};
+  Object.keys(am).concat(Object.keys(bm)).forEach(function(k){ ids[k]=1; });
+  Object.keys(ids).forEach(function(k){ var x=am[k]||{}, y=bm[k]||{}, st={};
+    [x.steps||{},y.steps||{}].forEach(function(s){ Object.keys(s).forEach(function(i){ if(s[i]) st[i]=true; }); });
+    var m={steps:st,done:x.done===true||y.done===true}, dA=[x.doneAt,y.doneAt].filter(Boolean).sort()[0]; if(dA) m.doneAt=dA; out.milestones[k]=m; });
+  var sig=function(ms){ return JSON.stringify(Object.keys(ms).sort().map(function(k){ var s=ms[k].steps||{}; return [k,!!ms[k].done,Object.keys(s).filter(function(i){ return s[i]; }).sort()]; })); };
+  return {p:out,changed:sig(out.milestones)!==sig(am)}; }
 function prepareCode(){ readyCode=""; encodeSync().then(function(c){ readyCode=c; }); }
 function renderSync(){
   var local=MODE==="local", n=Object.keys(checks).filter(function(k){ return !syncedAt||(checks[k].at||"")>syncedAt; }).length;
@@ -840,7 +862,7 @@ $("codeBtn").addEventListener("click",function(){
     var byId={}; reviews.forEach(function(r){ byId[r.id]=r; });
     Object.keys(d.reviews).forEach(function(k){ if(newer(d.reviews[k],byId[k])){ nR++; byId[k]=Object.assign({},d.reviews[k],{id:k}); if(MODE==="claude") writes.push(db.collection("reviews").doc(k).set(d.reviews[k])); } });
     reviews=Object.keys(byId).map(function(k){ return byId[k]; }).sort(function(a,b){ return a.id<b.id?1:-1; });
-    if(d.progress&&newer(d.progress,prog.at?prog:null)){ prog=d.progress; nP=true; if(MODE==="claude") writes.push(db.doc("progress/main").set(prog)); }
+    if(d.progress){ var mg=mergeProg(prog,d.progress); if(mg.changed){ prog=mg.p; nP=true; if(MODE==="claude") writes.push(db.doc("progress/main").set(prog)); } }
     return Promise.all(writes).then(function(){ if(MODE==="local") lsPut(); renderData(); renderReviews(); prepareCode();
       $("codeOk").hidden=false; $("codeOk").textContent=nC||nR||nP?"Imported "+nC+" days, "+nR+" reviews"+(nP?" and milestone steps":""):"Already up to date"; $("codeIn").value=""; });
   }).catch(function(e){ showErr("codeErr",e&&e.message?e.message:"Couldn't import that code."); }).finally(function(){ $("codeBtn").disabled=false; });
@@ -851,7 +873,7 @@ show(location.hash.slice(1)); renderAll(); renderSync();
 (async function(){
   var timer=setTimeout(function(){ if(!vision) $("bigSub").textContent="Can't reach your saved plan yet."; },10000);
   try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null; }catch(e){ db=null; }
-  if(!db){ clearTimeout(timer); MODE="local";
+  if(!db){ clearTimeout(timer); MODE="local"; DBFAIL=!!(window.claude&&window.claude.use);  /* inside Claude but no data store: say so, don't save quietly */
     var s=lsGet(); vision=s.vision||null; checks=s.checkins||{}; reviews=revArr(s.reviews); prog=s.progress&&s.progress.milestones?s.progress:prog; syncedAt=s.syncedAt||"";
     try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
     renderAll(); renderSync(); prepareCode();
