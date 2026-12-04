@@ -1,9 +1,10 @@
 // Offline cache. build.py rewrites V whenever a file changes, so phones pick up updates.
-const V = 'fm-abcb1349';
+const V = 'fm-c728a508';
 const SHELL = ['./', 'index.html', 'plan.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const FONTC = 'fm-fonts';
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+// cache:'reload' skips the browser's HTTP cache, so a new deploy never precaches the old files
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== FONTC).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

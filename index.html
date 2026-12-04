@@ -669,7 +669,9 @@ function renderStrength(){
   host.appendChild(el("p",{cls:"note",style:"margin-top:10px",text:"An estimate from one study's average. Your own curve may be faster or slower."}));
 }
 function renderInsights(){
-  var host=$("insights"); host.textContent=""; var hs=vision&&vision.habits||[], days=Object.keys(checks).length, out=[];
+  /* a day with only a note and nothing ticked isn't a check-in */
+  var real=Object.keys(checks).filter(function(k){ return checks[k].rest||doneCount(checks[k])>0; });
+  var host=$("insights"); host.textContent=""; var hs=vision&&vision.habits||[], days=real.length, out=[];
   if(days<3){ host.appendChild(el("li",{cls:"empty",text:"Insights show after three days of check-ins."})); return; }
   var c14={}; hs.forEach(function(h){ c14[h.id]=0; }); var n14=0;
   for(var i=0;i<14;i++){ var d=addDays(TODAY,-i), c=checks[d]; if(c&&!c.rest){ n14++; hs.forEach(function(h){ if(c.habits&&c.habits[h.id]) c14[h.id]++; }); } }
@@ -680,8 +682,8 @@ function renderInsights(){
   for(var j=1;j<=56;j++){ var dd=addDays(TODAY,-j); if(dd<START) break; seen[dow(dd)]++; if(!counts(dd)) miss[dow(dd)]++; }
   var worst=-1; for(var w=0;w<7;w++) if(seen[w]>=2&&(worst<0||miss[w]/seen[w]>miss[worst]/seen[worst])) worst=w;
   if(worst>=0&&miss[worst]>0) out.push(["Hardest day of the week: "+names[worst]+" ("+miss[worst]+" of "+seen[worst]+" missed)","Write that day's if-then plan the night before."]);
-  var plans=0, kept=0; Object.keys(checks).forEach(function(k){ if(checks[k].plan){ plans++; if(counts(k)) kept++; } });
-  var noPlan=days-plans, keptNo=Object.keys(checks).filter(function(k){ return !checks[k].plan&&counts(k); }).length;
+  var plans=0, kept=0; real.forEach(function(k){ if(checks[k].plan){ plans++; if(counts(k)) kept++; } });
+  var noPlan=days-plans, keptNo=real.filter(function(k){ return !checks[k].plan&&counts(k); }).length;
   if(plans>=3&&noPlan>=3) out.push(["Days with an if-then plan: "+Math.round(kept/plans*100)+"% kept. Without one: "+Math.round(keptNo/noPlan*100)+"%","Your own data on whether the plan helps."]);
   out.push(["Current streak "+currentStreak()+", best "+Math.max(bestStreak(),currentStreak()),"Streaks measure consistency. The lit windows are the progress."]);
   out.forEach(function(o){ host.appendChild(el("li",{},[o[0],el("small",{text:o[1]})])); });
@@ -742,12 +744,13 @@ function renderAll(){ renderData(); renderScene(); renderLag(); renderPrice(); r
 
 /* ---------- writes ---------- */
 function showErr(id,msg){ var e=$(id); e.textContent=msg; e.hidden=!msg; }
-function saveToday(patch){
-  var c=Object.assign({},checks[TODAY]||{habits:{}},patch,{at:new Date().toISOString()});
-  checks[TODAY]=c; renderData();
+function saveToday(patch){ saveDay(TODAY,patch); }
+function saveDay(day,patch){
+  var c=Object.assign({},checks[day]||{habits:{}},patch,{at:new Date().toISOString()});
+  checks[day]=c; renderData();
   if(MODE==="local"){ showErr("saveErr",lsPut()?"":"Couldn't save on this phone. Storage may be full or blocked."); prepareCode(); return; }
   if(!db){ showErr("saveErr","Not connected yet. Try again in a moment."); return; }
-  db.collection("checkins").doc(TODAY).set(c).then(function(){ showErr("saveErr",""); },function(){ showErr("saveErr","Couldn't save. Check your connection and try again."); });
+  db.collection("checkins").doc(day).set(c).then(function(){ showErr("saveErr",""); },function(){ showErr("saveErr","Couldn't save. Check your connection and try again."); });
 }
 function toggleHabit(id,on){
   var before=doneCount(checks[TODAY]), was=counts(TODAY), h=Object.assign({},(checks[TODAY]||{}).habits||{}); h[id]=on; saveToday({habits:h});
@@ -769,7 +772,7 @@ function lsReviews(){ var m={}; reviews.forEach(function(r){ var x=Object.assign
 function lsPut(){ try{ localStorage.setItem("fm-data",JSON.stringify({vision:vision,checkins:checks,reviews:lsReviews(),progress:prog,syncedAt:syncedAt})); return true; }catch(e){ return false; } }
 function revArr(map){ return Object.keys(map||{}).map(function(k){ var x=Object.assign({},map[k]); x.id=k; return x; }).sort(function(a,b){ return a.id<b.id?1:-1; }); }
 $("restBtn").addEventListener("click",function(){ saveToday({rest:!(checks[TODAY]||{}).rest}); });
-var tmr; function saveWoop(){ clearTimeout(tmr); tmr=setTimeout(function(){ saveToday({obstacle:$("obst").value.trim().slice(0,200),plan:$("plan").value.trim().slice(0,200)}); },800); }
+var tmr; function saveWoop(){ var day=TODAY; clearTimeout(tmr); tmr=setTimeout(function(){ saveDay(day,{  /* the day you typed on, even if midnight passes before the save */obstacle:$("obst").value.trim().slice(0,200),plan:$("plan").value.trim().slice(0,200)}); },800); }
 $("obst").addEventListener("input",saveWoop); $("plan").addEventListener("input",saveWoop);
 document.querySelectorAll("[data-k]").forEach(function(b){ b.addEventListener("click",function(){ loc=b.dataset.k; renderScene(); try{ localStorage.setItem("fm-loc",loc); }catch(e){} }); });
 document.querySelectorAll("[data-v]").forEach(function(b){ b.addEventListener("click",function(){ voice=b.dataset.v; userVoice=true; renderVoice(); try{ localStorage.setItem("fm-voice",voice); }catch(e){} }); });
